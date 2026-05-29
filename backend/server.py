@@ -6,7 +6,7 @@ import os
 from datetime import datetime, timedelta
 
 app = Flask(__name__)
-CORS(app, resources={r"/*": {"origins": "*"}})
+CORS(app, resources={r"/*": {"origins": ["*", "https://pool-backend-nmuz.onrender.com", "http://localhost:5173"]}})
 
 DB_PATH = os.path.join(os.path.dirname(__file__), '..', 'pool.db')
 
