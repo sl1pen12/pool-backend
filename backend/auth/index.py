@@ -91,56 +91,10 @@ def register_user(data: dict) -> dict:
                 (email, password_hash, first_name, last_name, phone)
             )
             user = cur.fetchone()
-            conn.commit()
-            
-            return {
-                'statusCode': 201,
-                'headers': {'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'},
-                'body': json.dumps({
-                    'success': True,
-                    'user': dict(user)
-                })
-            }
-    finally:
-        conn.close()
 
-def login_user(data: dict) -> dict:
-    """Авторизация пользователя"""
-    email = data.get('email')
-    password = data.get('password')
-    
-    if not all([email, password]):
-        return {
-            'statusCode': 400,
-            'headers': {'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'},
-            'body': json.dumps({'error': 'Missing email or password'})
-        }
-    
-    conn = get_db_connection()
-    try:
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            password_hash = hash_password(password)
             cur.execute(
-                """SELECT id, email, first_name, last_name, phone
-                   FROM users WHERE email = %s AND password_hash = %s""",
-                (email, password_hash)
-            )
-            user = cur.fetchone()
-            
-            if not user:
-                return {
-                    'statusCode': 401,
-                    'headers': {'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'},
-                    'body': json.dumps({'error': 'Invalid credentials'})
-                }
-            
-            return {
-                'statusCode': 200,
-                'headers': {'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'},
-                'body': json.dumps({
-                    'success': True,
-                    'user': dict(user)
-                })
-            }
-    finally:
-        conn.close()
+                """INSERT INTO notifications (user_id, title, message, type)
+                   VALUES (%s, %s, %s, %s)""",
+                (
+                    user['id'],
+                    'Добро пожаловать!',
